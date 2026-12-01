@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026년 12월 직원 휴가 계획 캘린더</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Noto Sans KR Web Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 커스텀 드롭다운 화살표 */
+    select.vacation-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.45rem center;
+      background-size: 0.85rem;
+    }
+
+    /* 스크롤바 최소화 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    /* 인쇄 / PDF 가로 1페이지 최적화 */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background-color: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .calendar-cell {
+        min-height: 92px !important;
+        padding: 4px !important;
+        break-inside: avoid;
+      }
+      .badge-item {
+        padding: 1px 6px !important;
+        font-size: 11px !important;
+      }
+      .summary-section {
+        margin-top: 8px !important;
+        padding: 8px !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-5 px-3 sm:px-6 lg:px-8">
+
+  <!-- 메인 컨테이너 -->
+  <div class="max-w-7xl mx-auto print-container">
+
+    <!-- 상단 헤더 및 컨트롤 바 -->
+    <header class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+              사내 공유용 스케줄러
+            </span>
+            <span id="saveStatusBadge" class="inline-flex items-center gap-1 text-xs text-emerald-600 font-medium no-print">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              브라우저 자동 저장됨
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mt-1.5">
+            2026년 12월 직원 휴가 계획 캘린더
+          </h1>
+          <p class="text-sm text-slate-500 mt-1 leading-relaxed no-print">
+            각 날짜의 <strong class="text-slate-700 font-medium">[+ 휴가자 추가]</strong> 드롭다운에서 본인 이름을 선택하세요. 등록된 이름의 <strong class="text-slate-700 font-medium">×</strong> 버튼을 누르면 취소되며, 상단에서 직원 이름을 수정할 수 있습니다.
+          </p>
+        </div>
+
+        <!-- 액션 버튼 그룹 -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button
+            type="button"
+            onclick="openStaffModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 transition shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            직원 명단 관리
+          </button>
+
+          <button
+            type="button"
+            onclick="exportToCSV()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            CSV/엑셀 내보내기
+          </button>
+
+          <button
+            type="button"
+            onclick="window.print()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            인쇄 / PDF 저장
+          </button>
+
+          <button
+            type="button"
+            onclick="openResetModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            데이터 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 하이라이트 필터 안내 배너 (특정 직원 클릭 시 표시) -->
+      <div id="filterBanner" class="hidden mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 no-print">
+        <div class="flex items-center gap-2 text-sm">
+          <span class="text-slate-600">현재 강조 표시 중:</span>
+          <span id="filterEmployeeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+          <span class="text-slate-400 text-xs">(하단 범례에서 다시 클릭하면 전체 보기로 돌아갑니다)</span>
+        </div>
+        <button
+          type="button"
+          onclick="clearHighlight()"
+          class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1 rounded-lg bg-indigo-50"
+        >
+          전체 보기 해제
+        </button>
+      </div>
+    </header>
+
+    <!-- 2026년 12월 캘린더 그리드 영역 (모바일 가로 스크롤 대응) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <div class="overflow-x-auto">
+        <div class="min-w-[840px]">
+          <!-- 요일 헤더 (일 ~ 토) -->
+          <div class="grid grid-cols-7 bg-slate-100/90 border-b border-slate-200 text-center text-xs sm:text-sm font-bold tracking-wide">
+            <div class="py-3 text-rose-600 border-r border-slate-200/70">일 (SUN)</div>
+            <div class="py-3 text-slate-700 border-r border-slate-200/70">월 (MON)</div>
+            <div class="py-3 text-slate-700 border-r border-slate-200/70">화 (TUE)</div>
+            <div class="py-3 text-slate-700 border-r border-slate-200/70">수 (WED)</div>
+            <div class="py-3 text-slate-700 border-r border-slate-200/70">목 (THU)</div>
+            <div class="py-3 text-slate-700 border-r border-slate-200/70">금 (FRI)</div>
+            <div class="py-3 text-blue-600">토 (SAT)</div>
+          </div>
+
+          <!-- 달력 날짜 셀 컨테이너 -->
+          <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-200/80">
+            <!-- JS로 35칸 (2026-11-29 ~ 2027-01-02) 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단 직원별 색상 범례 및 실시간 휴가 일수 집계 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 mt-5 summary-section">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            직원별 휴가 일수 집계 및 색상 범례
+            <span class="text-xs font-normal text-slate-500 no-print">(이름을 클릭하면 달력에서 해당 직원 일정만 강조됩니다)</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs sm:text-sm text-slate-500">12월 팀 전체 휴가 합계:</span>
+          <span id="totalTeamDays" class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-slate-900 text-white">
+            총 0일
+          </span>
+        </div>
+      </div>
+
+      <!-- 10명 카드 그리드 -->
+      <div id="summaryGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
+        <!-- JS로 10명 카드 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 안내 푸터 -->
+    <footer class="mt-4 text-center text-xs text-slate-400 no-print">
+      ※ 입력한 휴가 일정과 직원 명단은 현재 사용 중인 웹 브라우저(LocalStorage)에 자동 저장됩니다. 사내 전체 공유가 필요한 경우 상단의 <strong>[CSV/엑셀 내보내기]</strong> 또는 <strong>[인쇄 / PDF 저장]</strong>을 활용해 주세요.
+    </footer>
+  </div>
+
+  <!-- 직원 명단 관리 모달 -->
+  <div id="staffModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-fadeIn">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">직원 명단 관리 (총 10명)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">이름을 수정하고 저장하면 달력에 이미 등록된 일정의 이름도 자동으로 변경됩니다.</p>
+        </div>
+        <button type="button" onclick="closeStaffModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="staffForm" onsubmit="saveStaffNames(event)" class="p-6">
+        <div id="staffInputsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-1">
+          <!-- JS로 10개 입력 필드 생성 -->
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="fillDefaultStaffNames()"
+            class="text-xs font-medium text-slate-500 hover:text-slate-700 underline"
+          >
+            기본값(직원1~직원10)으로 되돌리기
+          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="closeStaffModal()"
+              class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition"
+            >
+              취소
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition shadow-sm"
+            >
+              명단 저장하기
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 데이터 초기화 확인 모달 (alert/confirm 미사용 커스텀 모달) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">12월 휴가 일정을 모두 초기화할까요?</h3>
+          <p class="text-sm text-slate-500 mt-1 leading-relaxed">
+            달력에 선택된 모든 휴가 내역이 삭제됩니다. (등록된 직원 10명의 이름은 그대로 유지됩니다.)
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onclick="closeResetModal()"
+          class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition"
+        >
+          취소
+        </button>
+        <button
+          type="button"
+          onclick="confirmResetCalendar()"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm"
+        >
+          네, 모두 초기화합니다
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 메시지 -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 no-print">
+    <div id="toastContent" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastMessage">저장되었습니다.</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 2026년 12월 직원 휴가 계획 캘린더 애플리케이션
+     * - 10명의 고유 파스텔 컬러 팔레트 적용
+     * - LocalStorage 기반 데이터 영구 보존
+     * - 2026년 12월 정확한 달력 구조 (12월 1일 = 화요일, 12월 25일 = 금요일 성탄절, 12월 31일 = 목요일)
+     */
+
+    const STORAGE_KEYS = {
+      STAFF: 'vacation_cal_2026_12_staff_v1',
+      ENTRIES: 'vacation_cal_2026_12_entries_v1'
+    };
+
+    // 10명의 직원별 고대비 파스텔 컬러 정의
+    const EMPLOYEE_COLORS = [
+      { name: 'Soft Blue',   bg: '#dbeafe', text: '#1e40af', border: '#93c5fd', dot: '#2563eb' },
+      { name: 'Green',       bg: '#dcfce7', text: '#166534', border: '#86efac', dot: '#16a34a' },
+      { name: 'Amber',       bg: '#fef3c7', text: '#92400e', border: '#fcd34d', dot: '#d97706' },
+      { name: 'Pink',        bg: '#fce7f3', text: '#9d174d', border: '#f9a8d4', dot: '#db2777' },
+      { name: 'Indigo',      bg: '#e0e7ff', text: '#3730a3', border: '#a5b4fc', dot: '#4f46e5' },
+      { name: 'Teal',        bg: '#ccfbf1', text: '#115e59', border: '#5eead4', dot: '#0d9488' },
+      { name: 'Orange',      bg: '#ffedd5', text: '#9a3412', border: '#fdba74', dot: '#ea580c' },
+      { name: 'Purple',      bg: '#f3e8ff', text: '#6b21a8', border: '#d8b4fe', dot: '#9333ea' },
+      { name: 'Lime',        bg: '#ecfccb', text: '#3f6212', border: '#bef264', dot: '#65a30d' },
+      { name: 'Rose',        bg: '#ffe4e6', text: '#9f1239', border: '#fda4af', dot: '#e11d48' }
+    ];
+
+    // 2026년 12월 공휴일 정보
+    const HOLIDAYS_2026_12 = {
+      25: '성탄절'
+    };
+
+    // 애플리케이션 상태
+    let staffList = [];
+    // vacationEntries 구조: { "1": [0, 2], "24": [1, 4], ... } (key: 1~31 일자, value: 직원 인덱스 0~9 배열)
+    let vacationEntries = {};
+    let highlightedStaffIdx = null;
+    let toastTimer = null;
+
+    // 초기화 실행
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+    });
+
+    // LocalStorage에서 데이터 불러오기
+    function loadState() {
+      try {
+        const savedStaff = localStorage.getItem(STORAGE_KEYS.STAFF);
+        if (savedStaff) {
+          const parsed = JSON.parse(savedStaff);
+          if (Array.isArray(parsed) && parsed.length === 10) {
+            staffList = parsed;
+          }
+        }
+      } catch (e) {
+        console.error('직원 명단 로드 오류:', e);
+      }
+
+      if (staffList.length !== 10) {
+        staffList = Array.from({ length: 10 }, (_, i) => `직원${i + 1}`);
+      }
+
+      try {
+        const savedEntries = localStorage.getItem(STORAGE_KEYS.ENTRIES);
+        if (savedEntries) {
+          const parsedEntries = JSON.parse(savedEntries);
+          if (parsedEntries && typeof parsedEntries === 'object') {
+            vacationEntries = parsedEntries;
+          }
+        }
+      } catch (e) {
+        console.error('휴가 내역 로드 오류:', e);
+        vacationEntries = {};
+      }
+    }
+
+    // LocalStorage에 상태 저장
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(staffList));
+        localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(vacationEntries));
+      } catch (e) {
+        console.error('저장 오류:', e);
+      }
+    }
+
+    // 전체 UI 다시 그리기
+    function renderAll() {
+      renderCalendar();
+      renderSummary();
+      updateFilterBanner();
+    }
+
+    /**
+     * 2026년 12월 캘린더 셀 생성
+     * - 2026년 12월 1일은 화요일(요일 인덱스 2)
+     * - 앞칸: 11월 29일(일), 11월 30일(월)
+     * - 본칸: 12월 1일(화) ~ 12월 31일(목)
+     * - 뒷칸: 2027년 1월 1일(금), 1월 2일(토)
+     */
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      const cells = [
+        { month: 11, day: 29, isCurrent: false },
+        { month: 11, day: 30, isCurrent: false },
+        ...Array.from({ length: 31 }, (_, i) => ({ month: 12, day: i + 1, isCurrent: true })),
+        { month: 1, day: 1, isCurrent: false },
+        { month: 1, day: 2, isCurrent: false }
+      ];
+
+      cells.forEach((cell, idx) => {
+        const dayOfWeek = idx % 7; // 0: 일, 6: 토
+        const cellDiv = document.createElement('div');
+
+        if (!cell.isCurrent) {
+          // 이전달 / 다음달 비활성 셀
+          cellDiv.className = 'calendar-cell min-h-[132px] p-2.5 bg-slate-50/70 text-slate-300 select-none flex flex-col justify-between';
+          cellDiv.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium">${cell.month}/${cell.day}</span>
+            </div>
+          `;
+          grid.appendChild(cellDiv);
+          return;
+        }
+
+        const dayKey = String(cell.day);
+        const selectedIndices = Array.isArray(vacationEntries[dayKey]) ? vacationEntries[dayKey] : [];
+        const holidayName = HOLIDAYS_2026_12[cell.day] || '';
+        const isRedDay = dayOfWeek === 0 || Boolean(holidayName);
+        const isSaturday = dayOfWeek === 6;
+
+        // 날짜 숫자 색상 클래스
+        let dateTextColor = 'text-slate-800';
+        if (isRedDay) dateTextColor = 'text-rose-600';
+        else if (isSaturday) dateTextColor = 'text-blue-600';
+
+        // 배경 강조 여부 (특정 직원 하이라이트 모드일 때)
+        let cellBgClass = isRedDay ? 'bg-rose-50/20' : (isSaturday ? 'bg-blue-50/15' : 'bg-white');
+        if (highlightedStaffIdx !== null && selectedIndices.includes(highlightedStaffIdx)) {
+          cellBgClass = 'bg-amber-50/70 ring-2 ring-inset ring-indigo-400';
+        }
+
+        cellDiv.className = `calendar-cell min-h-[148px] p-2 sm:p-2.5 ${cellBgClass} hover:bg-slate-50/60 transition-colors flex flex-col justify-between gap-2`;
+
+        // 상단: 날짜 + 공휴일 라벨 + 총 휴가 인원 뱃지
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between gap-1';
+
+        const leftDate = document.createElement('div');
+        leftDate.className = 'flex items-center gap-1 flex-wrap';
+        leftDate.innerHTML = `
+          <span class="text-sm font-bold ${dateTextColor}">${cell.day}일</span>
+          ${holidayName ? `<span class="text-[11px] font-semibold text-rose-600">(${holidayName})</span>` : ''}
+        `;
+        topRow.appendChild(leftDate);
+
+        if (selectedIndices.length > 0) {
+          const countBadge = document.createElement('span');
+          countBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/70 shrink-0';
+          countBadge.textContent = `${selectedIndices.length}명 휴가`;
+          topRow.appendChild(countBadge);
+        }
+
+        // 중단: 선택된 직원 태그 목록
+        const badgesWrap = document.createElement('div');
+        badgesWrap.className = 'flex flex-col gap-1 flex-1';
+
+        selectedIndices.forEach((empIdx) => {
+          const color = EMPLOYEE_COLORS[empIdx];
+          const empName = staffList[empIdx] || `직원${empIdx + 1}`;
+          const isDimmed = highlightedStaffIdx !== null && highlightedStaffIdx !== empIdx;
+
+          const badge = document.createElement('div');
+          badge.className = `badge-item flex items-center justify-between gap-1 px-2 py-1 rounded-lg text-xs font-semibold border transition-opacity ${isDimmed ? 'opacity-35' : 'opacity-100'}`;
+          badge.style.backgroundColor = color.bg;
+          badge.style.color = color.text;
+          badge.style.borderColor = color.border;
+
+          badge.innerHTML = `
+            <span class="truncate flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${color.dot}"></span>
+              <span class="truncate">${escapeHtml(empName)}</span>
+            </span>
+            <button
+              type="button"
+              title="${escapeHtml(empName)} 휴가 취소"
+              onclick="removeVacation(${cell.day}, ${empIdx})"
+              class="no-print ml-1 w-4 h-4 rounded-full inline-flex items-center justify-center hover:bg-black/10 transition shrink-0 text-xs leading-none"
+            >×</button>
+          `;
+          badgesWrap.appendChild(badge);
+        });
+
+        // 하단: 드롭다운 셀렉터 (+ 휴가자 추가)
+        const footerWrap = document.createElement('div');
+        footerWrap.className = 'pt-1 no-print';
+
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', `12월 ${cell.day}일 휴가자 선택`);
+        select.className = 'vacation-select w-full text-xs text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 rounded-lg py-1.5 pl-2 pr-6 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 cursor-pointer transition';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = selectedIndices.length >= 10 ? '전원 등록됨' : '+ 휴가자 추가';
+        select.appendChild(defaultOpt);
+
+        staffList.forEach((name, empIdx) => {
+          const alreadyAdded = selectedIndices.includes(empIdx);
+          const opt = document.createElement('option');
+          opt.value = String(empIdx);
+          opt.textContent = alreadyAdded ? `✓ ${name} (등록됨)` : name;
+          if (alreadyAdded) {
+            opt.disabled = true;
+          }
+          select.appendChild(opt);
+        });
+
+        if (selectedIndices.length >= 10) {
+          select.disabled = true;
+        }
+
+        select.addEventListener('change', (e) => {
+          const val = e.target.value;
+          if (val !== '') {
+            addVacation(cell.day, Number(val));
+          }
+        });
+
+        footerWrap.appendChild(select);
+
+        cellDiv.appendChild(topRow);
+        cellDiv.appendChild(badgesWrap);
+        cellDiv.appendChild(footerWrap);
+        grid.appendChild(cellDiv);
+      });
+    }
+
+    // 하단 10명 범례 및 실시간 휴가 일수 집계 렌더링
+    function renderSummary() {
+      const summaryGrid = document.getElementById('summaryGrid');
+      summaryGrid.innerHTML = '';
+
+      // 직원별 휴가 일수 계산
+      const counts = Array(10).fill(0);
+      let totalDays = 0;
+
+      Object.values(vacationEntries).forEach((arr) => {
+        if (Array.isArray(arr)) {
+          arr.forEach((empIdx) => {
+            if (empIdx >= 0 && empIdx < 10) {
+              counts[empIdx] += 1;
+              totalDays += 1;
+            }
+          });
+        }
+      });
+
+      document.getElementById('totalTeamDays').textContent = `총 ${totalDays}일`;
+
+      staffList.forEach((name, idx) => {
+        const color = EMPLOYEE_COLORS[idx];
+        const isSelected = highlightedStaffIdx === idx;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => toggleHighlight(idx);
+        card.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left transition ${
+          isSelected
+            ? 'ring-2 ring-indigo-500 border-indigo-400 bg-indigo-50/40 shadow-xs'
+            : 'border-slate-200/90 hover:border-slate-300 bg-slate-50/40 hover:bg-white'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span
+              class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 border"
+              style="background-color: ${color.bg}; color: ${color.text}; border-color: ${color.border};"
+            >
+              ${idx + 1}
+            </span>
+            <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">${escapeHtml(name)}</span>
+          </div>
+          <span
+            class="px-2 py-0.5 rounded-full text-xs font-bold shrink-0"
+            style="background-color: ${counts[idx] > 0 ? color.bg : '#f1f5f9'}; color: ${counts[idx] > 0 ? color.text : '#64748b'};"
+          >
+            ${counts[idx]}일
+          </span>
+        `;
+        summaryGrid.appendChild(card);
+      });
+    }
+
+    // 특정 날짜에 휴가자 추가
+    function addVacation(day, empIdx) {
+      const key = String(day);
+      if (!Array.isArray(vacationEntries[key])) {
+        vacationEntries[key] = [];
+      }
+      if (!vacationEntries[key].includes(empIdx)) {
+        vacationEntries[key].push(empIdx);
+        // 번호순 정렬로 깔끔하게 유지
+        vacationEntries[key].sort((a, b) => a - b);
+        saveState();
+        renderAll();
+        showToast(`12월 ${day}일 · ${staffList[empIdx]} 휴가 등록됨`);
+      }
+    }
+
+    // 특정 날짜에서 휴가자 제거
+    function removeVacation(day, empIdx) {
+      const key = String(day);
+      if (Array.isArray(vacationEntries[key])) {
+        vacationEntries[key] = vacationEntries[key].filter((id) => id !== empIdx);
+        if (vacationEntries[key].length === 0) {
+          delete vacationEntries[key];
+        }
+        saveState();
+        renderAll();
+        showToast(`12월 ${day}일 · ${staffList[empIdx]} 휴가 취소됨`);
+      }
+    }
+
+    // 특정 직원 하이라이트 토글
+    function toggleHighlight(empIdx) {
+      if (highlightedStaffIdx === empIdx) {
+        highlightedStaffIdx = null;
+      } else {
+        highlightedStaffIdx = empIdx;
+      }
+      renderAll();
+    }
+
+    function clearHighlight() {
+      highlightedStaffIdx = null;
+      renderAll();
+    }
+
+    function updateFilterBanner() {
+      const banner = document.getElementById('filterBanner');
+      const badge = document.getElementById('filterEmployeeBadge');
+
+      if (highlightedStaffIdx === null) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const color = EMPLOYEE_COLORS[highlightedStaffIdx];
+      const name = staffList[highlightedStaffIdx];
+      badge.textContent = name;
+      badge.style.backgroundColor = color.bg;
+      badge.style.color = color.text;
+      badge.style.border = `1px solid ${color.border}`;
+      banner.classList.remove('hidden');
+    }
+
+    // 직원 명단 관리 모달 열기
+    function openStaffModal() {
+      const container = document.getElementById('staffInputsContainer');
+      container.innerHTML = '';
+
+      staffList.forEach((name, idx) => {
+        const color = EMPLOYEE_COLORS[idx];
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200/80';
+        row.innerHTML = `
+          <span
+            class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 border"
+            style="background-color: ${color.bg}; color: ${color.text}; border-color: ${color.border};"
+          >
+            ${idx + 1}
+          </span>
+          <input
+            type="text"
+            id="staffInput_${idx}"
+            value="${escapeHtml(name)}"
+            maxlength="15"
+            required
+            placeholder="직원${idx + 1} 이름"
+            class="w-full text-sm font-medium text-slate-800 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+          />
+        `;
+        container.appendChild(row);
+      });
+
+      const modal = document.getElementById('staffModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStaffModal() {
+      const modal = document.getElementById('staffModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function fillDefaultStaffNames() {
+      for (let i = 0; i < 10; i++) {
+        const input = document.getElementById(`staffInput_${i}`);
+        if (input) input.value = `직원${i + 1}`;
+      }
+    }
+
+    function saveStaffNames(event) {
+      event.preventDefault();
+      const updated = [];
+      for (let i = 0; i < 10; i++) {
+        const input = document.getElementById(`staffInput_${i}`);
+        const val = input ? input.value.trim() : '';
+        updated.push(val || `직원${i + 1}`);
+      }
+      staffList = updated;
+      saveState();
+      closeStaffModal();
+      renderAll();
+      showToast('직원 명단이 저장되었습니다.');
+    }
+
+    // 데이터 초기화 모달 제어
+    function openResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetCalendar() {
+      vacationEntries = {};
+      highlightedStaffIdx = null;
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('12월 휴가 일정이 모두 초기화되었습니다.');
+    }
+
+    // UTF-8 BOM CSV 내보내기 (엑셀 한글 깨짐 방지)
+    function exportToCSV() {
+      const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+      const rows = [
+        ['날짜', '요일', '비고', '휴가 인원수', '휴가자 명단']
+      ];
+
+      for (let day = 1; day <= 31; day++) {
+        const dateObj = new Date(2026, 11, day); // 2026년 12월
+        const dow = weekdays[dateObj.getDay()];
+        const note = HOLIDAYS_2026_12[day] || '';
+        const key = String(day);
+        const indices = Array.isArray(vacationEntries[key]) ? vacationEntries[key] : [];
+        const names = indices.map((idx) => staffList[idx] || `직원${idx + 1}`).join(', ');
+
+        rows.push([
+          `2026-12-${String(day).padStart(2, '0')}`,
+          dow,
+          note,
+          `${indices.length}명`,
+          names
+        ]);
+      }
+
+      // 하단 요약 섹션 추가
+      rows.push([]);
+      rows.push(['[직원별 12월 휴가 일수 집계]', '', '', '', '']);
+      rows.push(['번호', '직원명', '12월 휴가 일수', '', '']);
+
+      const counts = Array(10).fill(0);
+      Object.values(vacationEntries).forEach((arr) => {
+        if (Array.isArray(arr)) {
+          arr.forEach((idx) => {
+            if (idx >= 0 && idx < 10) counts[idx] += 1;
+          });
+        }
+      });
+
+      staffList.forEach((name, idx) => {
+        rows.push([`${idx + 1}`, name, `${counts[idx]}일`, '', '']);
+      });
+
+      const csvContent = rows
+        .map((row) =>
+          row
+            .map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`)
+            .join(',')
+        )
+        .join('\r\n');
+
+      // 엑셀 한글 인식을 위한 UTF-8 BOM 추가
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = '2026년_12월_직원_휴가계획_캘린더.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('엑셀용 CSV 파일이 다운로드되었습니다.');
+    }
+
+    // 토스트 메시지 출력
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    // XSS 방지용 문자열 이스케이프
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
